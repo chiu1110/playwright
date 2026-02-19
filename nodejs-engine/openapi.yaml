@@ -1,0 +1,486 @@
+openapi: 3.1.0
+info:
+  title: Playwright Engine API
+  version: 1.0.0
+  description: API for controlling Playwright sessions
+servers:
+  - url: http://127.0.0.1:8787
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+  /sessions:
+    get:
+      summary: List sessions
+      responses:
+        '200':
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SessionInfo'
+    post:
+      summary: Create a new session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSessionRequest'
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateSessionResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+  /sessions/{sessionId}:
+    get:
+      summary: Get session info
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Session info
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfo'
+        '404':
+          $ref: '#/components/responses/ErrorResponse'
+    delete:
+      summary: Delete session
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Session deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+        '404':
+          $ref: '#/components/responses/ErrorResponse'
+  /sessions/{sessionId}/actions/navigate:
+    post:
+      summary: Navigate to URL
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NavigateRequest'
+      responses:
+        '200':
+          description: Navigation successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+  /sessions/{sessionId}/actions/click:
+    post:
+      summary: Click element
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClickRequest'
+      responses:
+        '200':
+          description: Click successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+  /sessions/{sessionId}/actions/fill:
+    post:
+      summary: Fill input
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FillRequest'
+      responses:
+        '200':
+          description: Fill successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+  /sessions/{sessionId}/actions/press:
+    post:
+      summary: Press key
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PressRequest'
+      responses:
+        '200':
+          description: Press successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+  /sessions/{sessionId}/actions/waitForSelector:
+    post:
+      summary: Wait for selector
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaitForSelectorRequest'
+      responses:
+        '200':
+          description: Wait successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+  /sessions/{sessionId}/actions/evaluate:
+    post:
+      summary: Evaluate JavaScript
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvaluateRequest'
+      responses:
+        '200':
+          description: Evaluation result
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ActionResponse'
+                  - type: object
+                    properties:
+                      result:
+                        type: any
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+  /sessions/{sessionId}/actions/screenshot:
+    post:
+      summary: Take screenshot
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScreenshotRequest'
+      responses:
+        '200':
+          description: Screenshot taken
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ActionResponse'
+                  - type: object
+                    properties:
+                      mimeType:
+                        type: string
+                        example: "image/png"
+                      dataBase64:
+                        type: string
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+  /sessions/{sessionId}/actions/content:
+    get:
+      summary: Get page content
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Page content
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  content:
+                    type: string
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+  /sessions/{sessionId}/events/config:
+    put:
+      summary: Update event config
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventConfig'
+      responses:
+        '200':
+          description: Config updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+        '400':
+          $ref: '#/components/responses/ErrorResponse'
+components:
+  schemas:
+    CreateSessionRequest:
+      type: object
+      properties:
+        headless:
+          type: boolean
+          default: true
+        channel:
+          type: string
+          enum: [chromium, firefox, webkit]
+          default: chromium
+        proxy:
+          type: object
+          properties:
+            server:
+              type: string
+            username:
+              type: string
+            password:
+              type: string
+        contextOptions:
+          type: object
+        page:
+          type: object
+          properties:
+            url:
+              type: string
+    CreateSessionResponse:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        wsUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    SessionInfo:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        lastActiveAt:
+          type: string
+          format: date-time
+    ActionResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        commandId:
+          type: string
+    NavigateRequest:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+        timeoutMs:
+          type: integer
+    ClickRequest:
+      type: object
+      required:
+        - selector
+      properties:
+        selector:
+          type: string
+        timeoutMs:
+          type: integer
+    FillRequest:
+      type: object
+      required:
+        - selector
+        - value
+      properties:
+        selector:
+          type: string
+        value:
+          type: string
+        timeoutMs:
+          type: integer
+    PressRequest:
+      type: object
+      required:
+        - selector
+        - key
+      properties:
+        selector:
+          type: string
+        key:
+          type: string
+        timeoutMs:
+          type: integer
+    WaitForSelectorRequest:
+      type: object
+      required:
+        - selector
+      properties:
+        selector:
+          type: string
+        timeoutMs:
+          type: integer
+    EvaluateRequest:
+      type: object
+      required:
+        - expression
+      properties:
+        expression:
+          type: string
+        arg:
+          type: any
+        timeoutMs:
+          type: integer
+    ScreenshotRequest:
+      type: object
+      properties:
+        timeoutMs:
+          type: integer
+    EventConfig:
+      type: object
+      properties:
+        console:
+          type: boolean
+          default: true
+        pageError:
+          type: boolean
+          default: true
+        request:
+          type: boolean
+          default: false
+        response:
+          type: boolean
+          default: false
+        navigation:
+          type: boolean
+          default: true
+        progress:
+          type: boolean
+          default: true
+        screenshotThumbnails:
+          type: boolean
+          default: false
+  responses:
+    ErrorResponse:
+      description: Error response
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            properties:
+              title:
+                type: string
+              status:
+                type: integer
+              detail:
+                type: string
+              errorCode:
+                type: string
+              commandId:
+                type: string

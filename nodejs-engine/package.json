@@ -1,0 +1,19 @@
+{
+    "name": "playwright-engine",
+    "version": "1.0.0",
+    "description": "Node.js Playwright Engine with HTTP and WebSocket",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "node server.js"
+    },
+    "dependencies": {
+        "express": "^4.18.2",
+        "ws": "^8.14.2",
+        "playwright": "^1.40.0",
+        "uuid": "^9.0.1"
+    },
+    "engines": {
+        "node": ">=20.0.0"
+    }
+}
